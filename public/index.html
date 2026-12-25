@@ -152,6 +152,7 @@ $('mute').textContent=BGM.muted?'소리 꺼짐':'소리 켜짐';$('mute').onclic
 ========================================================= */
 const Net={ws:null,ok:false,room:null,me:0,rooms:[],scores:[],
   url(){
+    if(/\.vercel\.app$/.test(location.hostname))return 'wss://tetris-arcade-vr98.onrender.com';
     if(location.protocol.startsWith('http'))return (location.protocol==='https:'?'wss://':'ws://')+location.host;
     return 'ws://'+($('srvAddr').value.trim()||'localhost:3000').replace(/^wss?:\/\//,'');
   },

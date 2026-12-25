@@ -133,38 +133,40 @@ const SFX={move:()=>beep(220,.03,'square',.02),rot:()=>beep(380,.05,'square',.03
   garbage:()=>beep(90,.25,'sawtooth',.08,-30),ko:()=>beep(300,.5,'sawtooth',.08,-250),
   tick:()=>beep(660,.06,'sine',.05),go:()=>beep(990,.2,'sine',.06),ui:()=>beep(520,.05,'sine',.04)};
 // 파일 이름: public/assets/bgm/title.mp3, game.mp3, win.mp3, lose.mp3 (없으면 조용히 무시)
-const BGM={muted:lsGet('gk-mute','0')==='1',want:null,el:null,cur:null,
+// 한 번 받은 음악은 다시 받지 않고 계속 써요. 소리를 꺼 두면 아예 받지 않아요
+const BGM={muted:lsGet('gk-mute','0')==='1',want:null,el:null,cur:null,made:{},
   play(name,loop=true){this.want={name,loop};this._start()},
   _start(){
-    if(!this.want)return;const {name,loop}=this.want;
-    if(this.cur===name&&this.el&&!this.el.paused)return;
+    if(!this.want||this.muted)return;const {name,loop}=this.want;this.want=null;
     if(this.el){this.el.pause();this.el=null}
-    this.cur=name;const a=new Audio('assets/bgm/'+name+'.mp3');a.loop=loop;a.volume=.55;a.muted=this.muted;
-    this.el=a;a.play().catch(()=>{});
+    this.cur=name;const a=this.made[name]||(this.made[name]=new Audio('assets/bgm/'+name+'.mp3'));a.loop=loop;a.volume=.55;a.currentTime=0;
+    this.el=a;a.play().catch(e=>{if(e.name==='NotAllowedError'&&this.el===a&&!this.want)this.want={name,loop}});
   },
-  toggle(){this.muted=!this.muted;lsSet('gk-mute',this.muted?'1':'0');if(this.el)this.el.muted=this.muted;$('mute').textContent=this.muted?'소리 꺼짐':'소리 켜짐'}};
+  toggle(){this.muted=!this.muted;lsSet('gk-mute',this.muted?'1':'0');if(this.muted){if(this.el&&!this.want&&!this.el.ended)this.want={name:this.cur,loop:this.el.loop};if(this.el)this.el.pause()}else this._start();$('mute').textContent=this.muted?'소리 꺼짐':'소리 켜짐'}};
 $('mute').textContent=BGM.muted?'소리 꺼짐':'소리 켜짐';$('mute').onclick=()=>BGM.toggle();
 // 브라우저는 첫 입력 후에만 소리를 허용 → 입력 때마다 재시도
-['keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>{if(BGM.want&&(!BGM.el||BGM.el.paused))BGM._start()}));
+['keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>BGM._start()));
 
 /* =========================================================
    네트워크
 ========================================================= */
-const Net={ws:null,ok:false,room:null,me:0,rooms:[],scores:[],
+const Net={ws:null,ok:false,tries:0,last:'',room:null,me:0,rooms:[],scores:[],
   url(){
-    if(/\.vercel\.app$/.test(location.hostname))return 'wss://tetris-arcade-vr98.onrender.com';
+    if(/\.vercel\.app$/.test(location.hostname))return 'wss://dtalk-rh22.onrender.com/tetris';
     if(location.protocol.startsWith('http'))return (location.protocol==='https:'?'wss://':'ws://')+location.host;
     return 'ws://'+($('srvAddr').value.trim()||'localhost:3000').replace(/^wss?:\/\//,'');
   },
   connect(){
-    let ws;try{ws=new WebSocket(this.url())}catch(e){setTimeout(()=>this.connect(),3000);return}
+    let ws;try{ws=new WebSocket(this.url())}catch(e){this.retry();return}
     this.ws=ws;
-    ws.onopen=()=>{this.ok=true;this.send({t:'hello',name:nick()});uiStatus()};
-    ws.onclose=()=>{this.ok=false;this.room=null;uiStatus();if(this.ws===ws)setTimeout(()=>this.connect(),3000)};
+    ws.onopen=()=>{this.ok=true;this.tries=0;this.send({t:'hello',name:nick()});uiStatus()};
+    ws.onclose=()=>{this.ok=false;this.room=null;uiStatus();if(this.ws===ws)this.retry()};
     ws.onerror=()=>{};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}this.onMsg(m)};
   },
-  reconnect(){const o=this.ws;this.ws=null;if(o)try{o.close()}catch(e){}this.ok=false;this.connect()},
+  // 서버가 쉬고 있으면 3초, 6초, 12초 … 최대 1분 간격으로 다시 이어 봐요
+  retry(){clearTimeout(this.tm);this.tm=setTimeout(()=>this.connect(),Math.min(60000,3000*2**this.tries++))},
+  reconnect(){clearTimeout(this.tm);this.tries=0;const o=this.ws;this.ws=null;if(o)try{o.close()}catch(e){}this.ok=false;this.connect()},
   send(o){if(this.ok&&this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))},
   onMsg(m){
     switch(m.t){
@@ -221,7 +223,7 @@ function show(name){
   SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==name));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   if(name==='game')BGM.play('game');
-  else if(!(BGM.cur==='title'&&BGM.el&&!BGM.el.paused))BGM.play('title');
+  else if(!(BGM.cur==='title'&&BGM.el&&!BGM.el.paused)&&!(BGM.want&&BGM.want.name==='title'))BGM.play('title');
   if(name!=='game'){const f=$(name).querySelector('.nv');if(f)f.focus()}
   if(name==='lobby'){renderRooms();Net.send({t:'list'})}
   if(name==='room')renderRoom();
@@ -571,7 +573,7 @@ class Game{
       if(this.count<=0){this.state='play';SFX.go()}
     }else if(this.state==='play'){
       this.time+=dt;this.board.update(dt,this.level(this.board));
-      if(this.online){this.sendT+=dt;if(this.sendT>=70){this.sendT=0;Net.send({t:'state',s:this.board.snapshot()})}}
+      if(this.online){this.sendT+=dt;if(this.sendT>=70){this.sendT=0;const s=this.board.snapshot(),k=JSON.stringify(s);if(k!==Net.last){Net.last=k;Net.send({t:'state',s})}}}
     }
     this.board.tick(dt);if(this.remote)this.remote.tick(dt);
   }

@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
   if (!f.startsWith(PUB)) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (e, d) => {
     if (e) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, {'Content-Type': MIME[path.extname(f)] || 'application/octet-stream'});
+    res.writeHead(200, {'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'});
     res.end(d);
   });
 });

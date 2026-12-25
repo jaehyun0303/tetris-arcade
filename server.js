@@ -20,11 +20,15 @@ const server = http.createServer((req, res) => {
 });
 
 /* ---------- 최소 WebSocket 구현 ---------- */
-const clients = new Set();
+const createCore = require('./core');
+const SCORE_FILE = path.join(__dirname, 'scores.json');
+let saved = [];
+try { saved = JSON.parse(fs.readFileSync(SCORE_FILE, 'utf8')); } catch (e) {}
+const core = createCore({ scores: saved, onScore: list => fs.writeFile(SCORE_FILE, JSON.stringify(list), () => {}) }), clients = new Set();
 class Client {
   constructor(socket) {
     this.socket = socket; this.buf = Buffer.alloc(0); this.frag = [];
-    this.name = '손님'; this.room = null; this.ready = false; this.alive = true;
+    this.alive = true; this.c = core.add(o => this.send(o));
     socket.on('data', d => { this.buf = Buffer.concat([this.buf, d]); this.parse(); });
     socket.on('close', () => this.close());
     socket.on('error', () => this.close());
@@ -62,11 +66,11 @@ class Client {
   send(o) { this.write(1, Buffer.from(JSON.stringify(o))); }
   close() {
     if (!this.alive) return;
-    leaveRoom(this); this.alive = false; clients.delete(this); try { this.socket.destroy(); } catch (e) {}
+    this.alive = false; core.drop(this.c); clients.delete(this); try { this.socket.destroy(); } catch (e) {}
   }
   onMessage(text) {
     let m; try { m = JSON.parse(text); } catch (e) { return; }
-    if (m && typeof m.t === 'string') handle(this, m);
+    if (m && typeof m.t === 'string') core.handle(this.c, m);
   }
 }
 server.on('upgrade', (req, socket) => {
@@ -75,98 +79,9 @@ server.on('upgrade', (req, socket) => {
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
   const c = new Client(socket); clients.add(c);
-  broadcastRooms(); c.send({t: 'scores', list: topScores(), rank: -1});
+  c.send({t: 'rooms', list: core.list()}); c.send({t: 'scores', list: core.top(), rank: -1});
 });
 setInterval(() => { for (const c of clients) c.write(9, Buffer.alloc(0)); }, 25000);
-
-/* ---------- 개인전 랭킹 (scores.json에 저장) ---------- */
-const SCORE_FILE = path.join(__dirname, 'scores.json');
-let scores = [];
-try { scores = JSON.parse(fs.readFileSync(SCORE_FILE, 'utf8')); } catch (e) {}
-const saveScores = () => fs.writeFile(SCORE_FILE, JSON.stringify(scores), () => {});
-const topScores = () => scores.slice(0, 20);
-
-/* ---------- 방(매치) 관리 ---------- */
-const rooms = new Map(); let nextId = 1;
-const MODES = ['1v1', '2v2'];
-const clean = (s, d) => (typeof s === 'string' ? s.replace(/[<>]/g, '').trim().slice(0, 16) : '') || d;
-const roomInfo = r => ({id: r.id, name: r.name, mode: r.mode, state: r.state, members: r.members.map(m => ({name: m.name, ready: m.ready}))});
-function broadcastRooms() {
-  const list = [...rooms.values()].filter(r => r.state === 'waiting' && r.members.length < 2 && !r.quick)
-    .map(r => ({id: r.id, name: r.name, mode: r.mode, host: r.members[0].name}));
-  for (const c of clients) c.send({t: 'rooms', list});
-}
-function pushRoom(r) { r.members.forEach((m, i) => m.send({t: 'room', room: roomInfo(r), me: i})); }
-function opp(c) { const r = c.room; return r ? r.members.find(m => m !== c) : null; }
-function tryStart(r) {
-  if (r.state !== 'waiting' || r.members.length < 2 || !r.members.every(m => m.ready)) return;
-  r.state = 'playing';
-  const seed = crypto.randomBytes(4).readUInt32BE(0);
-  const names = r.members.map(m => m.name);
-  r.members.forEach((m, i) => m.send({t: 'start', seed, you: i, names, mode: r.mode}));
-  pushRoom(r); broadcastRooms();
-}
-function endRoom(r, loser) {
-  if (r.state !== 'playing') return;
-  r.state = 'waiting';
-  r.members.forEach(m => { m.ready = !!r.quick ? false : false; m.send({t: 'over', won: m !== loser, reason: loser && !loser.alive ? 'opp_left' : 'ko'}); });
-  pushRoom(r); broadcastRooms();
-}
-function leaveRoom(c) {
-  const r = c.room; if (!r) return;
-  c.room = null; c.ready = false;
-  const wasPlaying = r.state === 'playing';
-  r.members = r.members.filter(m => m !== c);
-  if (!r.members.length) rooms.delete(r.id);
-  else {
-    if (wasPlaying) { r.state = 'waiting'; r.members[0].ready = false; r.members[0].send({t: 'over', won: true, reason: 'opp_left'}); }
-    pushRoom(r);
-  }
-  c.send({t: 'room', room: null});
-  broadcastRooms();
-}
-function joinRoom(c, r, auto) {
-  r.members.push(c); c.room = r; c.ready = !!auto;
-  pushRoom(r); broadcastRooms(); tryStart(r);
-}
-function handle(c, m) {
-  switch (m.t) {
-    case 'hello': c.name = clean(m.name, '손님'); break;
-    case 'create': {
-      if (c.room || !MODES.includes(m.mode)) return;
-      const r = {id: nextId++, name: clean(m.name, c.name + '의 방'), mode: m.mode, state: 'waiting', members: [], quick: false};
-      rooms.set(r.id, r); joinRoom(c, r, false); break;
-    }
-    case 'join': {
-      const r = rooms.get(+m.id);
-      if (c.room) return;
-      if (!r || r.state !== 'waiting' || r.members.length >= 2) return c.send({t: 'err', msg: '참가할 수 없는 방이에요.'});
-      joinRoom(c, r, false); break;
-    }
-    case 'quick': {
-      if (c.room || !MODES.includes(m.mode)) return;
-      let r = [...rooms.values()].find(x => x.mode === m.mode && x.state === 'waiting' && x.members.length === 1);
-      if (r) { r.members[0].ready = true; joinRoom(c, r, true); }
-      else { r = {id: nextId++, name: '빠른 매칭', mode: m.mode, state: 'waiting', members: [], quick: true}; rooms.set(r.id, r); joinRoom(c, r, true); }
-      break;
-    }
-    case 'leave': leaveRoom(c); break;
-    case 'ready': if (c.room && c.room.state === 'waiting') { c.ready = !!m.v; pushRoom(c.room); tryStart(c.room); } break;
-    case 'state': { const o = opp(c); if (o && c.room.state === 'playing' && typeof m.s === 'object') o.send({t: 'state', s: m.s}); break; }
-    case 'attack': { const o = opp(c); const n = Math.max(1, Math.min(12, m.n | 0)); if (o && c.room.state === 'playing') o.send({t: 'attack', n}); break; }
-    case 'dead': if (c.room) endRoom(c.room, c); break;
-    case 'list': broadcastRooms(); break;
-    case 'score': {
-      const sc = m.score | 0, ln = m.lines | 0;
-      if (sc <= 0 || sc > 5e6 || ln < 0 || ln > 5000) return;
-      const e = {name: clean(m.name, '손님'), score: sc, lines: ln, date: Date.now()};
-      scores.push(e); scores.sort((a, b) => b.score - a.score); scores = scores.slice(0, 100); saveScores();
-      c.send({t: 'scores', list: topScores(), rank: scores.indexOf(e)});
-      for (const o of clients) if (o !== c) o.send({t: 'scores', list: topScores(), rank: -1});
-      break;
-    }
-  }
-}
 
 server.listen(PORT, () => {
   console.log('\n공학아카데미 테트리스 아케이드 서버 실행 중!');

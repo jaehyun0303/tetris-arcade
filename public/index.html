@@ -156,7 +156,7 @@ $('mute').textContent=BGM.muted?'소리 꺼짐':'소리 켜짐';$('mute').onclic
 ========================================================= */
 const Net={ws:null,ok:false,tries:0,last:'',room:null,me:0,rooms:[],scores:[],
   url(){
-    if(/\.vercel\.app$/.test(location.hostname))return 'wss://dtalk-rh22.onrender.com/tetris';
+    if(/\.vercel\.app$/.test(location.hostname))return 'wss://schoolchat-production-a21fa08f.up.railway.app/tetris';
     if(location.protocol.startsWith('http'))return (location.protocol==='https:'?'wss://':'ws://')+location.host;
     return 'ws://'+($('srvAddr').value.trim()||'localhost:3000').replace(/^wss?:\/\//,'');
   },

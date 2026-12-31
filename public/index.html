@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>공학아카데미 테트리스</title>
 <style>
 :root{--fg:#f2f2f2;--dim:#8a8a8a;--line:#2a2a2a}
@@ -42,11 +42,42 @@ h2.t{font-size:clamp(22px,4.2vh,38px);font-weight:700;letter-spacing:.04em}
 .slots.many{gap:12px;max-width:min(980px,94vw)}.slots.many .slot{width:min(220px,44vw);min-width:150px;padding:1.4vh 10px}.slots.many .nm{font-size:clamp(15px,2.3vh,20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot .rd{margin-top:.8vh;font-size:clamp(12px,1.9vh,16px)}
 #toast{position:fixed;left:50%;top:4vh;transform:translateX(-50%);background:#111;border:1px solid #fff;border-radius:8px;padding:1vh 20px;z-index:50;opacity:0;pointer-events:none;transition:.25s}
-#toast.show{opacity:1}
+#toast.show{opacity:1}#toast{width:max-content;max-width:92vw;text-align:center;word-break:keep-all}
 #game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
 #cv{width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:#000}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px}.keys .rrow{border:0;padding:.5vh 6px}.keyb{background:#1a1a1a;border:1px solid #444;border-radius:6px;color:#fff;padding:4px 12px;min-width:96px;font-size:14px;cursor:pointer}.keyb.on{border-color:#ffd400;color:#ffd400}
 .hand{display:grid;grid-template-columns:minmax(150px,1.5fr) 2fr 92px;gap:12px;align-items:center;text-align:left;padding:.6vh 6px;font-size:clamp(12px,1.9vh,16px)}.hand input{width:100%;accent-color:#ffd400}.hand b{text-align:right}
+#stage{display:contents}#tbar,.ph,#tover{display:none}
+/* 작은 화면의 메뉴: 넘치면 위아래로 밀어서 봐요 */
+@media (max-width:760px),(max-height:520px){
+  .screen{justify-content:flex-start;overflow-y:auto;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .screen::before,.screen::after{content:'';margin:auto}.screen>*{flex:none}
+  .logo h1{font-size:clamp(34px,13vw,64px)}.btn{padding:11px 18px;font-size:16px}.btn.big{padding:14px 40px}
+  #rankBtn,#setBtn{padding:11px 18px!important;font-size:16px!important}.row{gap:10px}
+  .cards{gap:10px;width:100%;max-width:720px}.card{width:calc(50% - 5px);min-width:140px;padding:13px 12px}.card h3{font-size:18px;margin-bottom:6px}.card p{font-size:12.5px;line-height:1.5}.card .tag{margin-top:8px;font-size:11px}
+  .small{font-size:12.5px}.status{font-size:13px}.panel{width:100%;max-height:none;padding:8px 10px}.rrow{padding:9px 6px;font-size:15px}
+  .slots,.slots.many{gap:10px;width:100%}.slot,.slots.many .slot{width:calc(50% - 5px);min-width:130px;padding:14px 8px}
+  input[type=text]{font-size:16px;padding:9px 12px}.hand{grid-template-columns:1fr 74px;gap:4px 10px;padding:8px 6px;font-size:14px}.hand input{grid-column:1/-1;grid-row:2;height:30px}
+}
+@media (max-height:520px){.screen{gap:10px}.logo h1{font-size:40px}.logo h1 br{display:none}.logo small{margin-bottom:4px}#title{flex-flow:row wrap;align-content:center;justify-content:center}#title::before,#title::after{display:none}#title .logo,#title .btn.big,#title .row,#title .status{width:100%}#title .btn.big{width:auto;margin:0 calc(50% - 90px)}}
+/* 손가락으로 할 때의 게임 화면: 세로는 버튼이 아래, 가로는 버튼이 양옆 */
+.touch .kbd{display:none!important}body:not(.touch) #touchTip{display:none}
+.touch #game{display:grid;grid-template:"bar bar" auto "cv cv" minmax(0,1fr) "l r" auto/1fr 1fr;align-items:stretch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.touch #game,.touch #game *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.touch #stage{display:block;grid-area:cv;position:relative;min-width:0;min-height:0}.touch #cv{position:absolute;inset:0;width:100%;height:100%}
+.touch #tbar{grid-area:bar;display:flex;gap:8px;padding:6px 10px 2px}.touch #tbar span{flex:1}
+#tbar button{background:#0d0d0d;border:1px solid #333;color:#ccc;border-radius:8px;height:34px;padding:0 11px;font-size:13px;white-space:nowrap}
+.touch .ph{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:7px;padding:6px 5px 10px 10px;height:calc(172px*var(--pad,1))}.touch .ph.r{grid-area:r;padding:6px 10px 10px 5px}.touch .ph.l{grid-area:l}
+.ph button{background:#141414;border:1px solid #3a3a3a;border-radius:14px;color:#eee;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.ph button svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ph button.on{background:#3a3a3a;border-color:#fff}
+.ph [data-k=drop]{background:#2b2400;border-color:#8a7400;color:#ffd400}.ph [data-k=drop].on{background:#5a4b00}.ph [data-k=rot]{background:#0b2430;border-color:#2f6f8c;color:#7fdcff}.ph [data-k=rot].on{background:#17475e}
+.touch.over .ph{visibility:hidden}.touch.over #tAgain,.touch.over #tPause,.touch.over #tExit{visibility:hidden}.touch.over #tover{display:flex;grid-column:1/-1;grid-row:3;align-self:center;justify-content:center;gap:12px;z-index:2}.touch.over #tover .btn{min-width:130px;padding:15px 18px;font-size:17px}
+.touch.ingame #mute{display:none}
+@media (orientation:landscape){
+  .touch #game{grid-template:"l bar r" auto "l cv r" minmax(0,1fr)/calc(clamp(136px,21vw,230px)*var(--pad,1)) minmax(0,1fr) calc(clamp(136px,21vw,230px)*var(--pad,1))}
+  .touch .ph,.touch .ph.r{align-self:end;height:calc(clamp(190px,56vh,330px)*var(--pad,1));padding:6px 10px 14px}
+  .touch.over #tover{grid-column:3;grid-row:2;align-self:end;flex-direction:column;padding:6px 10px 14px}.touch.over #tover .btn{min-width:0;width:100%;padding:18px 6px}
+}
 #mute{position:fixed;right:14px;bottom:12px;z-index:40;background:transparent;border:1px solid #333;color:#aaa;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12px}
 #mute:hover{border-color:#fff;color:#fff}
 </style>
@@ -55,14 +86,14 @@ h2.t{font-size:clamp(22px,4.2vh,38px);font-weight:700;letter-spacing:.04em}
 
 <!-- 타이틀 -->
 <section id="title" class="screen">
-  <div class="logo"><small>공학아카데미 ENGINEERING ACADEMY</small><h1>TETRIS<br>ARCADE</h1></div>
+  <div class="logo"><small>공학아카데미 ENGINEERING ACADEMY</small><h1>TETRIS <br>ARCADE</h1></div>
   <button class="btn big nv" id="playBtn">PLAY</button>
   <button class="btn alt nv" id="rankBtn" style="font-size:clamp(13px,2vh,18px);padding:.9vh 1.6vw">개인전 랭킹</button>
   <button class="btn alt nv" id="setBtn" style="font-size:clamp(13px,2vh,18px);padding:.9vh 1.6vw">조작 설정</button>
   <div class="row"><label class="small">팀(닉네임)</label><input type="text" id="nick" maxlength="12" placeholder="닉네임"></div>
   <div class="row" id="srvRow"><label class="small">서버 주소</label><input type="text" id="srvAddr" placeholder="예) 192.168.0.10:3000"></div>
   <div class="status" id="status">서버 연결 중…</div>
-  <div class="small">Enter 또는 PLAY · <kbd>M</kbd> 소리 켜기/끄기</div>
+  <div class="small kbd">Enter 또는 PLAY · <kbd>M</kbd> 소리 켜기/끄기</div>
 </section>
 
 <!-- 모드 선택 -->
@@ -72,10 +103,10 @@ h2.t{font-size:clamp(22px,4.2vh,38px);font-weight:700;letter-spacing:.04em}
     <button class="card nv" data-mode="solo"><h3>개인 플레이</h3><p>혼자서 최고 점수에 도전!<br>레벨이 오를수록 빨라져요.</p><span class="tag">1P · 오프라인 가능</span></button>
     <button class="card nv" data-mode="sprint"><h3>40줄</h3><p>40줄을 누가 제일 빨리 지울까요?<br>내 최고 시간에 도전!</p><span class="tag">1P · 오프라인 가능</span></button>
     <button class="card nv" data-mode="blitz"><h3>블리츠</h3><p>딱 2분! 그 안에 점수를 최대한 많이 모아요.</p><span class="tag">1P · 오프라인 가능</span></button>
-    <button class="card nv" data-mode="1v1"><h3>1 vs 1</h3><p>먼저 3판을 이기면 승리! 내 공격으로 오는 줄을 막고, 남은 만큼 상대에게 보내요.</p><span class="tag">컴퓨터 2대 · 서버</span></button>
-    <button class="card nv" data-mode="2v2"><h3>2 vs 2 <span class="small">같이</span></h3><p>컴퓨터 1대에 2명이 한 팀! 넓은 판에서 블록 2개를 하나씩 맡아 조종해요.</p><span class="tag">컴퓨터 2대 · 서버</span></button>
-    <button class="card nv" data-mode="team"><h3>2 vs 2 <span class="small">온라인 팀전</span></h3><p>네 명이 각자 자기 컴퓨터로! 우리 팀 판을 보면서 상대 팀 둘을 이겨요.</p><span class="tag">컴퓨터 4대 · 서버</span></button>
-    <button class="card nv" data-mode="ffa"><h3>배틀로얄</h3><p>1 vs 1 vs 1 vs 1 … 최대 8명! 누구를 공격할지 직접 고르고, 마지막까지 살아남으면 1등이에요.</p><span class="tag">컴퓨터 2~8대 · 서버</span></button>
+    <button class="card nv" data-mode="1v1"><h3>1 vs 1</h3><p>먼저 3판을 이기면 승리! 내 공격으로 오는 줄을 막고, 남은 만큼 상대에게 보내요.</p><span class="tag">휴대폰도 돼요 · 2명</span></button>
+    <button class="card nv" data-mode="2v2"><h3>2 vs 2 <span class="small">같이</span></h3><p>컴퓨터 1대에 2명이 한 팀! 넓은 판에서 블록 2개를 하나씩 맡아 조종해요.</p><span class="tag">컴퓨터 2대 · 키보드 필요</span></button>
+    <button class="card nv" data-mode="team"><h3>2 vs 2 <span class="small">온라인 팀전</span></h3><p>네 명이 각자 자기 기기로! 우리 팀 판을 보면서 상대 팀 둘을 이겨요.</p><span class="tag">휴대폰도 돼요 · 4명</span></button>
+    <button class="card nv" data-mode="ffa"><h3>배틀로얄</h3><p>1 vs 1 vs 1 vs 1 … 최대 8명! 누구를 공격할지 직접 고르고, 마지막까지 살아남으면 1등이에요.</p><span class="tag">휴대폰도 돼요 · 2~8명</span></button>
   </div>
   <div class="small"><b style="color:#d9a6ff">스핀</b> 블록을 틈에 돌려 넣으면 더 세요 · <b style="color:#ffd400">B2B</b> 테트리스나 스핀을 이어서 하면 공격 +1, 4번 넘게 이으면 힘이 모여요 · <b style="color:#ff9a1f">서지</b> 이어 오던 B2B가 끊길 때 모인 힘이 한꺼번에 나가요</div>
   <button class="btn alt nv" id="modesBack">뒤로</button>
@@ -113,15 +144,22 @@ h2.t{font-size:clamp(22px,4.2vh,38px);font-weight:700;letter-spacing:.04em}
 <!-- 조작 설정 -->
 <section id="setup" class="screen hidden">
   <h2 class="t">조작 설정</h2>
-  <div class="row"><button class="btn alt nv" data-pre="basic">기본</button><button class="btn alt nv" data-pre="arrows">방향키 (테트리오식)</button><button class="btn alt nv" data-pre="wasd">WASD (테트리오식)</button></div>
-  <div class="panel" id="keyList"></div>
+  <div class="row kbd"><button class="btn alt nv" data-pre="basic">기본</button><button class="btn alt nv" data-pre="arrows">방향키 (테트리오식)</button><button class="btn alt nv" data-pre="wasd">WASD (테트리오식)</button></div>
+  <div class="panel kbd" id="keyList"></div>
   <div class="panel" id="handList"></div>
-  <div class="small">바꿀 키를 누른 다음 새 키를 눌러 주세요. 한 컴퓨터에서 둘이 하는 2 vs 2는 정해진 키를 써요.</div>
+  <div class="small" id="touchTip"><b>화면 버튼</b>으로 하거나, 판을 직접 만져도 돼요.<br>톡 누르기: 회전 · 옆으로 밀기: 이동 · 천천히 아래로: 내리기 · 아래로 휙: 바로 떨어뜨리기 · 위로 휙: 홀드</div>
+  <div class="small kbd">바꿀 키를 누른 다음 새 키를 눌러 주세요. 한 컴퓨터에서 둘이 하는 2 vs 2는 정해진 키를 써요.</div>
   <button class="btn alt nv" id="setBack">뒤로</button>
 </section>
 
 <!-- 게임 -->
-<section id="game" class="hidden"><canvas id="cv" width="1280" height="720"></canvas></section>
+<section id="game" class="hidden">
+  <div id="tbar"><button id="tExit">나가기</button><span></span><button id="tAgain">다시</button><button id="tPause">일시정지</button><button id="tMute">소리</button></div>
+  <div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+  <div class="ph l"><button data-k="left" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><button data-k="down" aria-label="천천히 내리기"><svg viewBox="0 0 24 24"><path d="m4 9 8 8 8-8"/></svg></button><button data-k="hold" aria-label="홀드">홀드</button></div>
+  <div class="ph r"><button data-k="ccw" aria-label="왼쪽 회전"><svg viewBox="0 0 24 24"><path d="M5 5v5h5"/><path d="M5.5 10A7.5 7.5 0 1 1 5 14"/></svg></button><button data-k="rot" aria-label="오른쪽 회전"><svg viewBox="0 0 24 24"><path d="M19 5v5h-5"/><path d="M18.5 10A7.5 7.5 0 1 0 19 14"/></svg></button><button data-k="flip" aria-label="180">180</button><button data-k="drop" aria-label="드롭"><svg viewBox="0 0 24 24"><path d="m5 5 7 7 7-7"/><path d="M5 19h14"/></svg>드롭</button></div>
+  <div id="tover"><button class="btn" id="tOk">다시 하기</button><button class="btn alt" id="tQuit">나가기</button></div>
+</section>
 
 <button id="mute" title="M">소리 켜짐</button>
 <div id="toast"></div>
@@ -131,6 +169,10 @@ h2.t{font-size:clamp(22px,4.2vh,38px);font-weight:700;letter-spacing:.04em}
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let screen='title';
+// 손가락으로 하는 기기면 화면 버튼을 보여 줘요. 게임 중에 키보드를 누르면 컴퓨터 화면으로, 다시 만지면 휴대폰 화면으로 바뀌어요
+let TOUCH=false,KEYB=false;
+const setTouch=v=>{if(TOUCH===v)return;TOUCH=v;document.body.classList.toggle('touch',v)};
+setTouch(matchMedia('(pointer:coarse)').matches);
 function lsGet(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -165,7 +207,7 @@ const BGM={muted:lsGet('gk-mute','0')==='1',want:null,el:null,cur:null,made:{},
   toggle(){this.muted=!this.muted;lsSet('gk-mute',this.muted?'1':'0');if(this.muted){if(this.el&&!this.want&&!this.el.ended)this.want={name:this.cur,loop:this.el.loop};if(this.el)this.el.pause()}else this._start();$('mute').textContent=this.muted?'소리 꺼짐':'소리 켜짐'}};
 $('mute').textContent=BGM.muted?'소리 꺼짐':'소리 켜짐';$('mute').onclick=()=>BGM.toggle();
 // 브라우저는 첫 입력 후에만 소리를 허용 → 입력 때마다 재시도
-['keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>BGM._start()));
+['keydown','pointerdown','pointerup','click'].forEach(ev=>addEventListener(ev,()=>{BGM._start();if(AC&&AC.state==='suspended')AC.resume()}));
 
 /* =========================================================
    네트워크
@@ -243,10 +285,13 @@ let mode='solo';
 const SINGLE=['solo','sprint','blitz'];
 const MODE_NAME={'1v1':'1 vs 1','2v2':'2 vs 2 (컴퓨터 1대 = 2명 한 팀)',team:'2 vs 2 온라인 팀전',ffa:'배틀로얄 (최대 8명)'};
 const SCREENS=['title','modes','lobby','room','rank','setup','game'];
-function show(name){
+// 게임하는 동안 휴대폰 화면이 저절로 꺼지지 않게 해요 (안 되는 기기는 그냥 넘어가요)
+let lockS=null;function wake(){if(TOUCH&&!document.hidden&&navigator.wakeLock&&(!lockS||lockS.released))navigator.wakeLock.request('screen').then(l=>{lockS=l;if(screen!=='game')l.release()}).catch(()=>{})}
+function show(name){$('toast').classList.remove('show');if(name!=='game'&&lockS&&!lockS.released)lockS.release().catch(()=>{});
   screen=name;
   SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==name));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  document.body.classList.toggle('ingame',name==='game');if(name==='game')wake();
   if(name==='game'){if(!(BGM.cur==='game'&&BGM.el&&!BGM.el.paused))BGM.play('game')}
   else if(!(BGM.cur==='title'&&BGM.el&&!BGM.el.paused)&&!(BGM.want&&BGM.want.name==='title'))BGM.play('title');
   if(name!=='game'){const f=$(name).querySelector('.nv');if(f)f.focus()}
@@ -266,7 +311,7 @@ let capture=null;   // 새 키를 기다리는 동작
 function renderSetup(){
   const K=$('keyList'),H=$('handList');K.innerHTML='';H.innerHTML='';K.classList.add('keys');
   ACTS.forEach(([k,n])=>{const d=document.createElement('div');d.className='rrow';const s=document.createElement('span'),b=document.createElement('button');s.textContent=n;b.className='keyb'+(capture===k?' on':'');b.textContent=capture===k?'키를 눌러요':SET.keys[k].map(keyName).join(' , ')||'없음';b.onclick=()=>{capture=capture===k?null:k;renderSetup()};d.append(s,b);K.append(d)});
-  [['das','누르고 있으면 미끄러지기까지',50,300,v=>v+'ms'],['arr','미끄러지는 간격',0,80,v=>v?v+'ms':'바로 끝까지'],['sdf','내리기 빠르기',5,41,v=>v>40?'바로 바닥':v+'배']].forEach(([k,n,a,z,f])=>{
+  [['das','누르고 있으면 미끄러지기까지',50,300,v=>v+'ms'],['arr','미끄러지는 간격',0,80,v=>v?v+'ms':'바로 끝까지'],['sdf','내리기 빠르기',5,41,v=>v>40?'바로 바닥':v+'배'],...(TOUCH?[['pad','버튼 크기',75,130,v=>v+'%'],['swipe','판을 만져서 조작',0,1,v=>v?'켜짐':'꺼짐']]:[])].forEach(([k,n,a,z,f])=>{
     const d=document.createElement('label');d.className='hand';d.innerHTML='<span></span><input type="range"><b></b>';const [s,i,b]=d.children;s.textContent=n;i.min=a;i.max=z;i.value=SET[k];b.textContent=f(SET[k]);i.oninput=()=>{SET[k]=+i.value;b.textContent=f(SET[k]);saveSet()};H.append(d)});
 }
 function takeKey(e){   // 다른 동작이 쓰던 키면 그쪽에서 빼요
@@ -275,6 +320,7 @@ function takeKey(e){   // 다른 동작이 쓰던 키면 그쪽에서 빼요
 $('lobbyBack').onclick=()=>show('modes');
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
   SFX.ui();mode=c.dataset.mode;
+  if(mode==='2v2'&&TOUCH&&!KEYB){toast('이 모드는 한 키보드로 둘이 해요. 휴대폰은 온라인 팀전을 골라 주세요');return}
   if(SINGLE.includes(mode)){startSolo();return}
   if(!Net.ok){toast('서버에 연결되지 않았어요. 서버를 켜 주세요.');return}
   $('lobbyTitle').textContent=MODE_NAME[mode];
@@ -319,7 +365,7 @@ function renderRoom(){
   $('teamBtn').classList.toggle('hidden',!team);
   const me=r.members[Net.me];
   $('readyBtn').textContent=me&&me.ready?'준비 취소':'준비!';
-  $('roomHint').innerHTML=r.mode==='2v2'?'이 컴퓨터의 두 사람: <b>P1 = WASD(R 반대 회전, F 뒤집기, Q 드롭, E 홀드)</b> · <b>P2 = 방향키(. 반대 회전, , 뒤집기, / 드롭, 오른Shift 홀드)</b>':'조작: '+soloKeys().label+' (첫 화면의 조작 설정에서 바꿀 수 있어요)';
+  $('roomHint').innerHTML=r.mode==='2v2'?'이 컴퓨터의 두 사람: <b>P1 = WASD(R 반대 회전, F 뒤집기, Q 드롭, E 홀드)</b> · <b>P2 = 방향키(. 반대 회전, , 뒤집기, / 드롭, 오른Shift 홀드)</b>':TOUCH?'화면 버튼이나 판을 밀어서 조작해요 (첫 화면의 조작 설정에서 바꿀 수 있어요)':'조작: '+soloKeys().label+' (첫 화면의 조작 설정에서 바꿀 수 있어요)';
 }
 
 const COLS_ARR=['','#00e5ff','#ffd400','#b44cff','#38e04a','#ff3b4a','#3b6bff','#ff9a1f','#7d8596'];
@@ -352,10 +398,11 @@ const PRESET={
   arrows:{left:['ArrowLeft'],right:['ArrowRight'],down:['ArrowDown'],rot:['ArrowUp','KeyX'],ccw:['KeyZ','ControlLeft'],flip:['KeyA'],drop:['Space'],hold:['KeyC','ShiftLeft']},
   wasd:{left:['KeyA'],right:['KeyD'],down:['KeyS'],rot:['ArrowRight'],ccw:['ArrowLeft'],flip:['ArrowUp'],drop:['KeyW','Space'],hold:['ShiftLeft']}
 };
-const HAND={das:133,arr:33,sdf:20};   // das: 누르고 있을 때 미끄러지기 시작하는 시간(ms), arr: 한 칸씩 미끄러지는 간격(ms, 0=끝까지 바로), sdf: 내리기가 몇 배 빠른지(41=바로 바닥)
+const HAND={das:133,arr:33,sdf:20,pad:100,swipe:1};   // das: 누르고 있을 때 미끄러지기 시작하는 시간(ms), arr: 한 칸씩 미끄러지는 간격(ms, 0=끝까지 바로), sdf: 내리기가 몇 배 빠른지(41=바로 바닥)
 const SET={...HAND,keys:PRESET.basic};
 try{const o=JSON.parse(lsGet('gk-set','{}'));for(const k in HAND)if(Number.isFinite(o[k]))SET[k]=o[k];if(o.keys&&ACTS.every(([k])=>Array.isArray(o.keys[k])&&o.keys[k].every(c=>typeof c==='string')))SET.keys=o.keys}catch(e){}
-const saveSet=()=>lsSet('gk-set',JSON.stringify(SET));
+const padSize=()=>document.body.style.setProperty('--pad',SET.pad/100);padSize();
+const saveSet=()=>{lsSet('gk-set',JSON.stringify(SET));padSize()};
 const KEYN={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Space',ShiftLeft:'Shift',ShiftRight:'오른Shift',ControlLeft:'Ctrl',ControlRight:'오른Ctrl',Slash:'/',Period:'.',Comma:',',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'=',AltLeft:'Alt',AltRight:'오른Alt'};
 const keyName=c=>KEYN[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','키패드');
 const soloKeys=()=>({...SET.keys,label:ACTS.slice(3).map(([k,n])=>keyName(SET.keys[k][0]||'-')+' '+({drop:'드롭',rot:'회전',ccw:'반대',flip:'180',hold:'홀드'})[k]).join(' · ')});
@@ -663,6 +710,7 @@ class Game{
     this.xs=this.single?[400]:this.many?[108]:W===20?[170,700]:[150,810];
     this.best=+lsGet(this.bestKey=this.mode==='sprint'?'gk-40':this.mode==='blitz'?'gk-blitz':'gk-best','0');
     this.bind={};this.board.actors.forEach(a=>{for(const k of ['left','right','down','rot','ccw','flip','drop','hold'])a.keys[k].forEach(c=>(this.bind[c]=this.bind[c]||[]).push([a,k]))});
+    this.vw=1280;this.vh=720;this.px=30;this.aims=AIMS.map((_,i)=>aimBox(i));if(this.grid)this.grid.forEach(g=>g.o=[g.x,g.y,g.s]);
     this.state='count';this.count=3.2;this.time=0;this.result=null;this.paused=false;this.lastTick=4;this.sendT=0;this.reported=false;
   }
   level(b){return this.mode==='sprint'?1:this.single?1+Math.floor(b.lines/10):1+Math.floor(this.time/20000)}
@@ -702,8 +750,8 @@ class Game{
   roundEnd(m){this.state='rest';this.wins=m.wins;this.restT=m.wait/1000;this.result={won:m.won};this.board.actors.forEach(a=>a.held={left:0,right:0,down:0});(m.won?SFX.tetris:SFX.ko)()}
   setAim(k,i){if(!this.many||this.state==='over')return;if(k){this.aim=k;this.pick=-1;Net.send({t:'aim',k});lsSet('gk-aim',k);SFX.ui()}else if(this.views[i]&&!this.views[i].out&&this.views[i].tag!=='우리 팀'){this.pick=i;Net.send({t:'aim',i});SFX.ui()}}
   click(x,y){
-    if(!this.many)return;const g=this.grid.find(g=>x>=g.x&&x<=g.x+g.s*10&&y>=g.y-22&&y<=g.y+g.s*20);if(g){this.setAim(null,this.views.indexOf(g.v));return}
-    AIMS.forEach(([k],i)=>{const [a,b,w,h]=aimBox(i);if(x>=a&&x<=a+w&&y>=b&&y<=b+h)this.setAim(k)});
+    if(!this.many)return false;const g=this.grid.find(g=>x>=g.x&&x<=g.x+g.s*10&&y>=g.y-22&&y<=g.y+g.s*20);if(g){this.setAim(null,this.views.indexOf(g.v));return true}
+    const i=this.aims.findIndex(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);if(i>=0)this.setAim(AIMS[i][0]);return i>=0;   // 뭔가를 골랐으면 true
   }
   finish(m){
     if(this.state==='over'&&this.result&&this.result.server)return;
@@ -776,9 +824,59 @@ class Game{
     });
     c.textAlign='center';
   }
+  // 손가락 화면의 자리 잡기. w,h는 화면 크기(px)이고, 판 하나(한 칸 29)와 양옆 칸이 꼭 들어가게 늘이거나 줄여요
+  place(w,h,q){
+    const key=[TOUCH,w,h,q].join();if(this.pk===key)return;this.pk=key;
+    if(!TOUCH||this.W===20){const k=TOUCH?Math.min(w/1280,h/720):1;this.t=null;this.k=k*q;this.vw=TOUCH?w/k:1280;this.vh=TOUCH?h/k:720;this.ox=(this.vw-1280)/2;this.aims=AIMS.map((_,i)=>aimBox(i));if(this.grid)this.grid.forEach(g=>[g.x,g.y,g.s]=g.o);this.px=30*k;return}
+    const s=29,M=506,n=this.grid?this.grid.length:0,rest=20*s+28;let top=n?232:50,k=Math.min(w/M,h/(top+rest)),wide=false;
+    if(n){const a=Math.min(w/(M+330),h/(50+rest));if(a>k){k=a;wide=true;top=50}}   // 옆이 넓으면 다른 사람들을 오른쪽에
+    const vw=w/k,vh=h/k,spare=vw-M,duel=this.remote&&spare>=190;let x=(vw-M)/2;
+    if(wide)x=Math.min(20,(spare-330)/2);else if(duel){this.rs=Math.min(22,Math.floor((spare-40)/10));x=(spare-this.rs*10-30)/2}
+    const y=top+Math.min(40,Math.max(0,(vh-top-rest)/2));   // 남는 자리는 위아래로
+    this.t={x:x+92,y,s,cx:x+M/2,duel,wide,hx:wide||duel?x+M/2:vw/2};this.k=k*q;this.px=s*k;this.vw=vw;this.vh=vh;
+    if(n){
+      const gx=wide?x+M+14:6,gy=wide?74:74,gw=vw-gx-(wide?10:6),gh=wide?vh-74-120:108;let best=null;
+      for(let c=1;c<=n;c++){const r=Math.ceil(n/c),z=Math.min((gw/c-12)/10,(gh/r-(r>1?26:0))/20,20);if(!best||z>best.z)best={z,c,r}}
+      const z=Math.max(3,best.z),cw=Math.min(gw/best.c,z*10+40),sx=gx+(gw-cw*best.c)/2;
+      this.grid.forEach((g,i)=>{g.s=z;g.x=sx+(i%best.c)*cw+(cw-z*10)/2;g.y=gy+Math.floor(i/best.c)*(z*20+26)});
+      const aw=(wide?gw:Math.min(vw-12,620)),ax=wide?gx:(vw-aw)/2;
+      this.aims=AIMS.map((_,i)=>wide?[ax+(i%2)*(aw/2),vh-100+Math.floor(i/2)*46,aw/2-6,40]:[ax+i*aw/4+3,186,aw/4-6,36]);
+    }
+  }
+  drawTouch(c){
+    const B=this.board,t=this.t,{x,y,s}=t,W=s*10,R=x+10+W+14;
+    const hdr=B.actors.map(a=>({hold:a.hold,queue:a.queue,used:!a.canHold}));
+    drawView(c,x,y,s,B,hdr,this.single?null:[`${B.name}   ${B.score}점 · ${B.sent}줄 공격`],true);
+    if(this.remote){if(t.duel)drawSmall(c,R+110,y+22,this.rs,this.remote);else drawSmall(c,R,y+318,8,this.remote)}
+    if(this.many){this.drawFoes(c);if(this.state==='watch')this.drawWatch(c,x+10+W/2,y+W)}
+    this.drawArrow(c,x+10+W/2,y+W);
+    // 맨 위 한 줄
+    const cell=(r,i,n)=>{const w=Math.min(500,this.vw-12)/n,px=t.hx+(i-(n-1)/2)*w;c.textAlign='center';c.fillStyle='#8a8a8a';c.font='bold 12px sans-serif';c.fillText(r[0],px,15);c.fillStyle='#fff';c.font='bold 23px sans-serif';c.fillText(r[1],px,39,w-8)};
+    const L=this.level(B),best=this.best,num=v=>v.toLocaleString();let l;
+    if(this.mode==='sprint')l=[['시간',clock(this.time)],['남은 줄',Math.max(0,40-B.lines)],['최고',best?clock(best):'-']];
+    else if(this.mode==='blitz')l=[['남은 시간',clock(Math.max(0,120000-this.time))],['점수',num(B.score)],['최고',best?num(best):'-']];
+    else if(this.mode==='solo')l=[['점수',num(B.score)],['줄',B.lines],['레벨',L],['최고',num(Math.max(best,B.score))]];
+    else if(this.many)l=[['남은 사람',this.names.filter((_,i)=>!this.who(i).out).length+'명'],['K.O.',this.ko],['시간',clock(this.time).slice(0,-3)]];
+    else l=[[`${this.round}번째 판`,this.first>1?`${this.wins[this.me]||0} : ${this.wins[1-this.me]||0}`:'VS'],['끝나는 점수',this.first>1?`먼저 ${this.first}승`:'한 판']];
+    if(this.power>1)l.push(['공격 힘','x'+this.power.toFixed(2)]);l.forEach((r,i)=>cell(r,i,l.length));
+  }
+  drawFoes(c){
+    this.grid.forEach(g=>{drawSmall(c,g.x,g.y,g.s,g.v);if(this.pick>=0&&g.v===this.views[this.pick]&&!g.v.out){c.strokeStyle='#ffd400';c.lineWidth=4;c.strokeRect(g.x-5,g.y-5,g.s*10+10,g.s*20+10)}});
+    AIMS.forEach(([k,n],i)=>{const [x,y,w,h]=this.aims[i],on=this.pick<0&&this.aim===k;c.fillStyle=on?'#ffd400':'#141414';c.fillRect(x,y,w,h);c.strokeStyle=on?'#ffd400':'#444';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);c.fillStyle=on?'#000':'#ddd';c.font=`bold ${this.t?18:14}px sans-serif`;c.textAlign='center';c.fillText(this.t?n:`${i+1}  ${n}`,x+w/2,y+h/2+5)});
+  }
+  drawWatch(c,x,y){const B=this.board;c.textAlign='center';c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x-140,y-36,280,96);c.fillStyle='#ff6b6b';c.font='bold 30px sans-serif';c.fillText(B.rank?B.rank+'등으로 탈락':'탈락!',x,y+6);c.fillStyle='#ddd';c.font='15px sans-serif';c.fillText(this.mode==='team'?'우리 팀을 응원해 주세요!':'남은 경기를 구경해요',x,y+38)}
+  drawArrow(c,mx,my){   // 공격이 날아가는 모습
+    if(!this.arrow)return;const A=this.arrow,pos=i=>{if(i===this.me)return[mx,my];const g=this.grid&&this.grid.find(g=>g.v===this.views[i]);return g?[g.x+g.s*5,g.y+g.s*10]:null},a=pos(A.from),b=pos(A.to);
+    if(a&&b){const k=Math.min(1,A.t/.35),e=k*k*(3-2*k),x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e-Math.sin(k*Math.PI)*60,col=A.to===this.me?'255,80,90':A.from===this.me?'255,212,0':'150,160,200';
+      const g=c.createRadialGradient(x,y,0,x,y,16+A.n*2);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(1,`rgba(${col},0)`);c.globalAlpha=A.t>.35?1-(A.t-.35)/.1:1;c.fillStyle=g;c.beginPath();c.arc(x,y,16+A.n*2,0,7);c.fill();c.globalAlpha=1}
+  }
   draw(){
-    const c=this.ctx,B=this.board;c.textBaseline='alphabetic';c.textAlign='center';
-    c.fillStyle='#000';c.fillRect(0,0,1280,720);
+    const c=this.ctx;c.setTransform(this.k||1,0,0,this.k||1,0,0);c.textBaseline='alphabetic';c.textAlign='center';c.fillStyle='#000';c.fillRect(0,0,this.vw,this.vh);
+    if(this.t){this.drawTouch(c);c.translate(this.t.cx-640,this.vh/2-360)}else{c.translate(this.ox||0,0);this.drawWide(c)}
+    this.overlay(c,!!this.t);
+  }
+  drawWide(c){
+    const B=this.board;
     const side=this.mode!=='2v2',y0=side?56:90,W=this.W;
     const hdr=B.actors.map(a=>({hold:a.hold,queue:a.queue,used:!a.canHold}));
     const foot=[B.name+(this.single?'':`   점수 ${B.score} · ${B.sent}줄 공격`)];
@@ -787,16 +885,8 @@ class Game{
     B.view=B;
     drawView(c,this.xs[0],y0,this.cell,B,hdr,foot,side);
     if(this.remote)drawView(c,this.xs[1],y0,this.cell,this.remote,null,[this.remote.name],side);
-    if(this.many){
-      this.grid.forEach(g=>{drawSmall(c,g.x,g.y,g.s,g.v);if(this.pick>=0&&g.v===this.views[this.pick]&&!g.v.out){c.strokeStyle='#ffd400';c.lineWidth=4;c.strokeRect(g.x-5,g.y-5,g.s*10+10,g.s*20+10)}});
-      c.textAlign='left';c.fillStyle='#8a8a8a';c.font='bold 12px sans-serif';c.fillText('공격할 상대',500,aimBox(0)[1]-8);
-      AIMS.forEach(([k,n],i)=>{const [x,y,w,h]=aimBox(i),on=this.pick<0&&this.aim===k;c.fillStyle=on?'#ffd400':'#141414';c.fillRect(x,y,w,h);c.strokeStyle=on?'#ffd400':'#444';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);c.fillStyle=on?'#000':'#ddd';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText(`${i+1}  ${n}`,x+w/2,y+h/2+5)});
-    }
-    if(this.arrow){   // 공격이 날아가는 모습
-      const A=this.arrow,pos=i=>{if(i===this.me)return[this.xs[0]+160,y0+this.cell*10];const g=this.grid&&this.grid.find(g=>g.v===this.views[i]);return g?[g.x+g.s*5,g.y+g.s*10]:null},a=pos(A.from),b=pos(A.to);
-      if(a&&b){const k=Math.min(1,A.t/.35),e=k*k*(3-2*k),x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e-Math.sin(k*Math.PI)*60,col=A.to===this.me?'255,80,90':A.from===this.me?'255,212,0':'150,160,200';
-        const g=c.createRadialGradient(x,y,0,x,y,16+A.n*2);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(1,`rgba(${col},0)`);c.globalAlpha=A.t>.35?1-(A.t-.35)/.1:1;c.fillStyle=g;c.beginPath();c.arc(x,y,16+A.n*2,0,7);c.fill();c.globalAlpha=1}
-    }
+    if(this.many){this.drawFoes(c);c.textAlign='left';c.fillStyle='#8a8a8a';c.font='bold 12px sans-serif';c.fillText('공격할 상대',500,aimBox(0)[1]-8)}
+    this.drawArrow(c,this.xs[0]+160,y0+this.cell*10);
     c.textAlign='center';
     if(this.mode==='sprint'||this.mode==='blitz'){
       const x=850,s=this.mode==='sprint',t=s?this.time:Math.max(0,120000-this.time);c.textAlign='left';
@@ -809,7 +899,7 @@ class Game{
       c.fillStyle='#7b78b8';c.font='13px sans-serif';c.fillText('R 다시 하기 · P 일시정지 · Esc 나가기',x,560);
     }else if(this.many){
       const n=this.names.filter((_,i)=>!this.who(i).out).length;c.fillStyle='#8d86c9';c.font='14px sans-serif';c.fillText(`${this.mode==='team'?'':`남은 사람 ${n}명  ·  `}판을 누르면 그 사람만 공격해요  ·  Esc 나가기(기권)`,880,712);
-      if(this.state==='watch'){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(128,300,280,96);c.fillStyle='#ff6b6b';c.font='bold 30px sans-serif';c.fillText(B.rank?B.rank+'등으로 탈락':'탈락!',268,342);c.fillStyle='#ddd';c.font='15px sans-serif';c.fillText(this.mode==='team'?'우리 팀을 응원해 주세요!':'남은 경기를 구경해요',268,374)}
+      if(this.state==='watch')this.drawWatch(c,268,336);
     }else{
       c.fillStyle='#fff';c.font='bold 54px sans-serif';c.fillText('VS',640,this.mode==='2v2'?350:300);
       if(this.first>1){c.font='bold 46px sans-serif';c.fillText(`${this.wins[this.me]||0} : ${this.wins[1-this.me]||0}`,640,this.mode==='2v2'?270:215);c.fillStyle='#8d86c9';c.font='13px sans-serif';c.fillText(`${this.round}번째 판 · 먼저 ${this.first}승`,640,this.mode==='2v2'?294:240)}
@@ -818,15 +908,18 @@ class Game{
       c.fillText(this.mode==='2v2'?'2인 1팀':'막고 남은 줄이 공격으로',640,this.mode==='2v2'?385:335);
       c.fillText('Esc 나가기(기권)',640,700);
     }
-    if(this.state==='count'){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,1280,720);c.fillStyle='#fff';c.font='bold 140px sans-serif';c.fillText(Math.max(1,Math.ceil(this.count)),640,420)}
-    if(this.state==='rest'){const w=this.result.won;c.fillStyle='rgba(0,0,0,.88)';c.fillRect(0,0,1280,720);c.fillStyle=w?'#ffd400':'#ff6b6b';c.font='bold 64px sans-serif';c.fillText(w?'이번 판 승리!':'이번 판 패배',640,270);c.fillStyle='#fff';c.font='bold 96px sans-serif';c.fillText(`${this.wins[this.me]} : ${this.wins[1-this.me]}`,640,390);c.fillStyle='#bbb';c.font='20px sans-serif';c.fillText(`다음 판이 ${Math.ceil(this.restT)}초 뒤에 시작해요`,640,440)}
-    if(this.paused){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,1280,720);c.fillStyle='#fff';c.font='bold 72px sans-serif';c.fillText('PAUSE',640,380)}
+  }
+  overlay(c,T){   // T: 좁은 화면
+    const dim=a=>{c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(-3000,-3000,7280,6720)};c.textAlign='center';
+    if(this.state==='count'){dim(.45);c.fillStyle='#fff';c.font='bold 140px sans-serif';c.fillText(Math.max(1,Math.ceil(this.count)),640,420)}
+    if(this.state==='rest'){const w=this.result.won;dim(.88);c.fillStyle=w?'#ffd400':'#ff6b6b';c.font='bold 64px sans-serif';c.fillText(w?'이번 판 승리!':'이번 판 패배',640,270);c.fillStyle='#fff';c.font='bold 96px sans-serif';c.fillText(`${this.wins[this.me]} : ${this.wins[1-this.me]}`,640,390);c.fillStyle='#bbb';c.font='20px sans-serif';c.fillText(`다음 판이 ${Math.ceil(this.restT)}초 뒤에 시작해요`,640,440)}
+    if(this.paused){dim(.6);c.fillStyle='#fff';c.font='bold 72px sans-serif';c.fillText('PAUSE',640,380);if(T){c.font='20px sans-serif';c.fillText('화면을 누르면 계속해요',640,430)}}
     if(this.state==='over'&&this.result){
-      c.fillStyle='rgba(0,0,0,.65)';c.fillRect(0,0,1280,720);
+      dim(T?.9:.65);
       const dy=this.mode==='solo'?-120:this.result.res?-170:0;c.textAlign='center';
-      c.fillStyle=this.result.col||'#ffd400';c.font='bold 84px sans-serif';c.fillText(this.result.text,640,330+dy);
-      c.fillStyle='#fff';c.font='22px sans-serif';c.fillText(this.result.sub,640,385+dy);
-      c.fillStyle='#9ef';c.font='20px sans-serif';c.fillText(this.online?'Enter: 대기방으로   ·   Esc: 나가기':'Enter: 다시 하기   ·   Esc: 나가기',640,430+dy);
+      c.fillStyle=this.result.col||'#ffd400';c.font=`bold ${T?62:84}px sans-serif`;c.fillText(this.result.text,640,(T?300:330)+dy);
+      c.fillStyle='#fff';c.font=(T?18:22)+'px sans-serif';if(T){const p=this.result.sub.split(/ +· +/),L=[];while(p.length)L.push(p.splice(0,3).join('  ·  '));L.forEach((l,i)=>c.fillText(l,640,342+dy+i*27))}else c.fillText(this.result.sub,640,385+dy);
+      if(!T){c.fillStyle='#9ef';c.font='20px sans-serif';c.fillText(this.online?'Enter: 대기방으로   ·   Esc: 나가기':'Enter: 다시 하기   ·   Esc: 나가기',640,430+dy)}
       (this.result.res||[]).forEach((r,k)=>{const y=310+k*38;c.fillStyle=r.me?'rgba(255,212,0,.22)':'rgba(255,255,255,.07)';c.fillRect(420,y-24,440,32);c.fillStyle=r.me?'#ffd400':'#eee';c.font=(r.me?'bold ':'')+'19px sans-serif';c.textAlign='left';c.fillText(this.mode==='team'?(r.rank===1?'승리':'패배'):r.rank+'등',436,y);c.fillText(r.name,510,y);c.textAlign='right';c.fillText(r.ko+' K.O.',846,y);c.textAlign='center'});
       if(this.mode==='solo')this.drawRanking(c);
     }
@@ -845,7 +938,8 @@ function navMove(dir){
 addEventListener('keydown',e=>{
   if(capture&&screen==='setup'){takeKey(e);return}
   if(e.code==='KeyM'&&!(e.target&&e.target.tagName==='INPUT')){BGM.toggle();return}
-  if(screen==='game'){if(G)G.key(e,true);return}
+  if(e.isTrusted&&e.key!=='Unidentified'&&!/^(Audio|Volume|Browser|GoBack)/.test(e.key))KEYB=true;
+  if(screen==='game'){if(G){if(e.isTrusted&&KEYB&&G.bind[e.code])setTouch(false);G.key(e,true)}return}
   if(e.target&&e.target.tagName==='INPUT'){if(e.target.type==='range'&&e.code!=='Escape')return;if(e.code==='Enter'||e.code==='Escape')e.target.blur();return}
   if(e.code==='ArrowRight'||e.code==='ArrowDown'){e.preventDefault();navMove(1)}
   else if(e.code==='ArrowLeft'||e.code==='ArrowUp'){e.preventDefault();navMove(-1)}
@@ -857,17 +951,74 @@ addEventListener('keydown',e=>{
     if(screen==='modes'||screen==='rank'||screen==='setup')show('title');else if(screen==='lobby')show('modes');else if(screen==='room')Net.send({t:'leave'});
   }
 });
-$('cv').addEventListener('pointerdown',e=>{if(!G)return;const r=$('cv').getBoundingClientRect();G.click((e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height)});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')setTouch(true)},true);
+addEventListener('contextmenu',e=>{if(TOUCH&&screen==='game')e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&G.single&&G.state==='play')G.paused=true}else if(screen==='game')wake()});
+/* ---------- 화면 버튼 ---------- */
+const hero=()=>G&&G.board.actors[0],padBtn={};
+function press(k,on){
+  const a=hero();padBtn[k].classList.toggle('on',on);if(!a)return;
+  if(k==='left'||k==='right'||k==='down'){a.held[k]=on?1:0;if(on&&k!=='down')a.lastDir=k==='left'?-1:1}else if(on)a.action(k);
+  if(on&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+}
+document.querySelectorAll('.ph button').forEach(b=>{
+  const k=b.dataset.k;padBtn[k]=b;let cur=null,id=null;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(cur)return;id=e.pointerId;try{b.setPointerCapture(id)}catch(_){}press(cur=k,true)});
+  // 왼쪽을 누른 채 오른쪽 버튼으로 미끄러지면 방향이 바뀌어요
+  if(k==='left'||k==='right')b.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==id)return;const L=padBtn.left.getBoundingClientRect(),n=e.clientX<L.right+4?'left':'right';if(n!==cur){press(cur,false);press(cur=n,true)}});
+  const up=e=>{if(cur&&e.pointerId===id){press(cur,false);cur=null}};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up));
+});
+/* ---------- 판을 만져서 조작 ---------- */
+let drag=null;
+$('cv').addEventListener('pointerdown',e=>{
+  if(!G)return;const r=$('cv').getBoundingClientRect(),x=(e.clientX-r.left)*G.vw/r.width,y=(e.clientY-r.top)*G.vh/r.height;
+  if(G.paused){G.paused=false;return}
+  if(G.click(x,y)||!TOUCH||!SET.swipe||e.pointerType==='mouse'||drag)return;
+  e.preventDefault();try{$('cv').setPointerCapture(e.pointerId)}catch(_){}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,t:performance.now(),step:Math.max(16,G.px*.95),p:hero().p,mode:null,trail:[]};
+});
+$('cv').addEventListener('pointermove',e=>{
+  const d=drag,a=hero();if(!d||e.pointerId!==d.id||!a)return;const now=performance.now();
+  d.trail.push([now,e.clientY]);while(d.trail.length>1&&now-d.trail[0][0]>90)d.trail.shift();
+  if(G.state!=='play'||a.p!==d.p){a.held.down=0;d.mode='end';return}   // 블록이 바뀌면 손을 뗐다가 다시 밀어요
+  const dx=e.clientX-d.ox,dy=e.clientY-d.oy;
+  if(!d.mode&&Math.hypot(dx,dy)>12)d.mode=Math.abs(dx)>Math.abs(dy)?'x':dy>0?'down':'up';
+  if(d.mode==='x')while(Math.abs(e.clientX-d.x)>=d.step){const s=Math.sign(e.clientX-d.x);a.move(s);d.x+=s*d.step}
+  if(d.mode==='down')a.held.down=now-d.t>170&&dy>d.step?1:0;
+});
+const dragEnd=e=>{
+  const d=drag,a=hero();if(!d||e.pointerId!==d.id)return;drag=null;if(!a)return;a.held.down=0;if(e.type!=='pointerup'||G.state!=='play'||a.p!==d.p)return;
+  const now=performance.now(),dy=e.clientY-d.oy,q=d.trail[0],v=Math.max(dy/(now-d.t+1),q&&now-q[0]>0?(e.clientY-q[1])/(now-q[0]):0);   // v: 손을 떼기 직전의 빠르기(px/ms)
+  if(!d.mode){if(now-d.t<350)a.action('rot')}
+  else if(d.mode==='down'&&dy>40&&v>.55)a.action('drop');
+  else if(d.mode==='up'&&dy<-40)a.action('hold');
+};
+['pointerup','pointercancel'].forEach(t=>$('cv').addEventListener(t,dragEnd));
+/* ---------- 위쪽 버튼과 끝난 뒤 버튼 ---------- */
+let exitT=0;const bye=()=>{if(!G)return;if(G.online&&G.state!=='over'&&performance.now()-exitT>2500){exitT=performance.now();toast('한 번 더 누르면 기권하고 나가요');return}exitT=0;G.leave()};
+$('tExit').onclick=bye;$('tQuit').onclick=()=>G&&G.leave();$('tOk').onclick=()=>{if(G&&G.state==='over')G.again()};$('tAgain').onclick=()=>{if(G&&G.single)G.again()};
+$('tPause').onclick=()=>{if(G&&G.single&&G.state==='play')G.paused=!G.paused};$('tMute').onclick=()=>BGM.toggle();
+function syncTouch(){   // 게임 상태에 맞춰 버튼을 보이고 숨겨요
+  const o=G.state==='over';document.body.classList.toggle('over',o);
+  if(syncTouch.g!==G){syncTouch.g=G;exitT=0;$('tAgain').style.display=$('tPause').style.display=G.single?'':'none';$('tOk').textContent=G.online?'대기방으로':'다시 하기'}
+  const p=G.paused?'계속하기':'일시정지',m=BGM.muted?'소리 켜기':'소리 끄기';if($('tPause').textContent!==p)$('tPause').textContent=p;if($('tMute').textContent!==m)$('tMute').textContent=m;
+}
 addEventListener('keyup',e=>{if(screen==='game'&&G)G.key(e,false)});
 addEventListener('blur',()=>{if(G)G.board.actors.forEach(a=>a.held={left:0,right:0,down:0})});
 
 /* =========================================================
    메인 루프
 ========================================================= */
+// 그림판 크기: 컴퓨터는 1280x720, 손가락 화면은 자리에 꼭 맞게
+function fitCv(){
+  const cv=$('cv'),q=TOUCH?Math.min(2,devicePixelRatio||1):1,w=TOUCH?Math.max(1,Math.round($('stage').clientWidth*q)):1280,h=TOUCH?Math.max(1,Math.round($('stage').clientHeight*q)):720;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  G.place(w/q,h/q,q);
+}
 let last=performance.now();
 function frame(t){
   const dt=Math.min(50,t-last);last=t;
-  if(screen==='game'&&G){G.update(dt);G.draw()}
+  if(screen==='game'&&G){G.update(dt);if(G){fitCv();G.draw();syncTouch()}}
   requestAnimationFrame(frame);
 }
 uiStatus();Net.connect();show('title');requestAnimationFrame(frame);
